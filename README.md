@@ -3,7 +3,7 @@
 可复用的智能体技能集合。
 
 - [file-backup](skills/file-backup/SKILL.md)：约定单个文件备份的目录与命名规则。
-- [md-first-confirm](skills/md-first-confirm/SKILL.md)：用户要求修改前审核时，先提供 Markdown 草稿，确认后再执行。
+- [review-first](skills/review-first/SKILL.md)：用户要求修改前审核时，先提供 Markdown 草稿，确认后再执行。
 
 ## 项目维护
 
@@ -19,7 +19,7 @@
 
 ```bash
 npx skills add YangtzeCoder/skillbox --skill file-backup
-npx skills add YangtzeCoder/skillbox --skill md-first-confirm
+npx skills add YangtzeCoder/skillbox --skill review-first
 ```
 
 安装全部技能：
@@ -34,7 +34,7 @@ npx skills add YangtzeCoder/skillbox --skill '*'
 
 ```bash
 npx skills add https://cnb.cool/xiong/skillbox.git --skill file-backup
-npx skills add https://cnb.cool/xiong/skillbox.git --skill md-first-confirm
+npx skills add https://cnb.cool/xiong/skillbox.git --skill review-first
 ```
 
 安装全部技能：
