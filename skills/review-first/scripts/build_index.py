@@ -259,7 +259,7 @@ def render_index(groups: dict[str, list[dict[str, object]]]) -> str:
         if items:
             append_status_table(lines, items, show_status=status == OTHER_STATUS)
         else:
-            lines.append("暂无待确认的修改确认稿。")
+            lines.append(f"暂无{status}的修改确认稿。")
 
     lines.append("")
     return "\n".join(lines)
