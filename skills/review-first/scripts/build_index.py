@@ -11,9 +11,10 @@ import sys
 
 IGNORED_FILES = {"00_index.md", "readme.md"}
 PENDING_STATUS = "待确认"
+READY_STATUS = "待执行"
 EXECUTED_STATUS = "已执行"
 OTHER_STATUS = "其它"
-PRIMARY_STATUSES = (PENDING_STATUS, EXECUTED_STATUS)
+STATUS_ORDER = (PENDING_STATUS, READY_STATUS, OTHER_STATUS, EXECUTED_STATUS)
 UNLABELED_STATUS = "未标注"
 
 TIMESTAMP_PATTERNS = (
@@ -187,9 +188,7 @@ def encode_link_target(filename: str) -> str:
 def collect_entries(review_dir: Path) -> dict[str, list[dict[str, object]]]:
     """Scan direct Markdown drafts in review_dir and group them by status."""
     groups: dict[str, list[dict[str, object]]] = {
-        PENDING_STATUS: [],
-        EXECUTED_STATUS: [],
-        OTHER_STATUS: [],
+        status: [] for status in STATUS_ORDER
     }
 
     for entry in review_dir.iterdir():
@@ -206,7 +205,7 @@ def collect_entries(review_dir: Path) -> dict[str, list[dict[str, object]]]:
 
         raw_status = meta.get("状态", "").strip()
         status_label = raw_status if raw_status else UNLABELED_STATUS
-        group_key = raw_status if raw_status in PRIMARY_STATUSES else OTHER_STATUS
+        group_key = raw_status if raw_status in groups else OTHER_STATUS
 
         title = extract_title(lines, body_start, entry.stem)
         mtime_ns = entry.stat().st_mtime_ns
@@ -230,12 +229,18 @@ def collect_entries(review_dir: Path) -> dict[str, list[dict[str, object]]]:
     return groups
 
 
-def append_status_table(lines: list[str], items: list[dict[str, object]]) -> None:
+def append_status_table(
+    lines: list[str], items: list[dict[str, object]], *, show_status: bool
+) -> None:
     """Append a Markdown table of draft entries for a status section."""
-    lines.extend(["| 时间 | 确认稿 |", "| --- | --- |"])
+    if show_status:
+        lines.extend(["| 时间 | 状态 | 确认稿 |", "| --- | --- | --- |"])
+    else:
+        lines.extend(["| 时间 | 确认稿 |", "| --- | --- |"])
     for item in items:
         link = f"[{escape_markdown_text(str(item['title']))}](<./{encode_link_target(str(item['filename']))}>)"
-        lines.append(f"| {item['time']} | {link} |")
+        status_cell = f" {escape_markdown_text(str(item['status']))} |" if show_status else ""
+        lines.append(f"| {item['time']} |{status_cell} {link} |")
 
 
 def render_index(groups: dict[str, list[dict[str, object]]]) -> str:
@@ -243,30 +248,18 @@ def render_index(groups: dict[str, list[dict[str, object]]]) -> str:
     lines = [
         "# 修改确认稿索引",
         "",
-        "> 按状态分段（待确认置顶），各分段内按时间倒序排列（最新在最前）。由脚本自动生成。",
-        "",
-        f"## {PENDING_STATUS}",
-        "",
+        "> 按状态分段，已执行排在最后。各段内按时间倒序排列。由脚本自动生成。",
     ]
 
-    pending = groups[PENDING_STATUS]
-    if pending:
-        append_status_table(lines, pending)
-    else:
-        lines.append("暂无待确认的修改确认稿。")
-
-    executed = groups[EXECUTED_STATUS]
-    if executed:
-        lines.extend(["", f"## {EXECUTED_STATUS}", ""])
-        append_status_table(lines, executed)
-
-    others = groups[OTHER_STATUS]
-    if others:
-        lines.extend(["", f"## {OTHER_STATUS}", "", "| 时间 | 状态 | 确认稿 |", "| --- | --- | --- |"])
-        for item in others:
-            status_cell = escape_markdown_text(str(item["status"]))
-            link = f"[{escape_markdown_text(str(item['title']))}](<./{encode_link_target(str(item['filename']))}>)"
-            lines.append(f"| {item['time']} | {status_cell} | {link} |")
+    for status in STATUS_ORDER:
+        items = groups[status]
+        if not items and status != PENDING_STATUS:
+            continue
+        lines.extend(["", f"## {status}", ""])
+        if items:
+            append_status_table(lines, items, show_status=status == OTHER_STATUS)
+        else:
+            lines.append("暂无待确认的修改确认稿。")
 
     lines.append("")
     return "\n".join(lines)
