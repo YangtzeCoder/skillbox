@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 00_INDEX.md for review-first confirmation drafts."""
+"""Generate 00_INDEX.md for review-first-doc confirmation drafts."""
 
 from __future__ import annotations
 
@@ -275,7 +275,7 @@ def main() -> int:
     parser.add_argument(
         "--dir",
         required=True,
-        help="Directory containing review-first Markdown drafts",
+        help="Directory containing review-first-doc Markdown drafts",
     )
     args = parser.parse_args()
 
@@ -285,7 +285,8 @@ def main() -> int:
 
     groups = collect_entries(review_dir)
     index_path = review_dir / "00_INDEX.md"
-    index_path.write_text(render_index(groups), encoding="utf-8", newline="\n")
+    with index_path.open("w", encoding="utf-8", newline="\n") as output:
+        output.write(render_index(groups))
     print(index_path)
     return 0
 

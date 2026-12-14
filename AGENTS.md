@@ -5,7 +5,8 @@
 本仓库用于维护可复用的智能体技能。可发布技能位于 `skills/<skill-name>/`，项目专用 Codex 技能位于 `.agents/skills/<skill-name>/`：
 
 - `skills/file-backup/`：规定单个文件备份的存储路径与命名规则。
-- `skills/review-first/`：当用户要求修改前审核时，先提供 Markdown 草稿，获得明确确认后再修改。
+- `skills/review-first/`：每轮在对话中展示完整修改方案，确认后再执行。
+- `skills/review-first-doc/`：维护 Markdown 确认稿及索引，每轮说明变化并附链接，确认后再执行。
 - `skills/authoring-skills/`：指导 Agent Skill 的创建、修改与优化。
 
 ## 协作与修改规范
