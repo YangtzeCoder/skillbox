@@ -42,10 +42,30 @@ npx skills add https://cnb.cool/xiong/skillbox.git --skill review-first-doc
 npx skills add https://cnb.cool/xiong/skillbox.git --skill '*'
 ```
 
-### 更新
+### 更新通过 `npx skills` 安装的技能
 
 更新已安装的技能（包括从 GitHub 或 CNB 安装的技能）：
 
 ```bash
 npx skills update
+```
+
+### 手动安装
+
+将对应的提示发给 Agent 即可。
+
+```text
+请从 https://cnb.cool/xiong/skillbox.git 安装技能 file-backup。
+```
+
+```text
+请从 https://cnb.cool/xiong/skillbox.git 安装技能 review-first。
+```
+
+```text
+请从 https://cnb.cool/xiong/skillbox.git 安装技能 review-first-doc。
+```
+
+```text
+请从 https://cnb.cool/xiong/skillbox.git 安装全部技能。
 ```
