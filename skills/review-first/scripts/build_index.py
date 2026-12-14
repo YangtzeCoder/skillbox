@@ -10,11 +10,15 @@ import re
 import sys
 
 IGNORED_FILES = {"00_index.md", "readme.md"}
-PENDING_STATUS = "待确认"
-READY_STATUS = "待执行"
-EXECUTED_STATUS = "已执行"
+UNMODIFIED_STATUS = "未修改"
+MODIFIED_STATUS = "已修改"
+LEGACY_STATUSES = {
+    "待确认": UNMODIFIED_STATUS,
+    "待执行": UNMODIFIED_STATUS,
+    "已执行": MODIFIED_STATUS,
+}
 OTHER_STATUS = "其它"
-STATUS_ORDER = (PENDING_STATUS, READY_STATUS, OTHER_STATUS, EXECUTED_STATUS)
+STATUS_ORDER = (UNMODIFIED_STATUS, OTHER_STATUS, MODIFIED_STATUS)
 UNLABELED_STATUS = "未标注"
 
 TIMESTAMP_PATTERNS = (
@@ -204,8 +208,8 @@ def collect_entries(review_dir: Path) -> dict[str, list[dict[str, object]]]:
         meta, body_start = parse_front_matter(lines)
 
         raw_status = meta.get("状态", "").strip()
-        status_label = raw_status if raw_status else UNLABELED_STATUS
-        group_key = raw_status if raw_status in groups else OTHER_STATUS
+        status_label = LEGACY_STATUSES.get(raw_status, raw_status or UNLABELED_STATUS)
+        group_key = status_label if status_label in groups else OTHER_STATUS
 
         title = extract_title(lines, body_start, entry.stem)
         mtime_ns = entry.stat().st_mtime_ns
@@ -248,12 +252,12 @@ def render_index(groups: dict[str, list[dict[str, object]]]) -> str:
     lines = [
         "# 修改确认稿索引",
         "",
-        "> 按状态分段，已执行排在最后。各段内按时间倒序排列。由脚本自动生成。",
+        "> 按状态分段，已修改排在最后。各段内按时间倒序排列。由脚本自动生成。",
     ]
 
     for status in STATUS_ORDER:
         items = groups[status]
-        if not items and status != PENDING_STATUS:
+        if not items and status != UNMODIFIED_STATUS:
             continue
         lines.extend(["", f"## {status}", ""])
         if items:
