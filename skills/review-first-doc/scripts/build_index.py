@@ -8,17 +8,12 @@ from datetime import datetime
 from pathlib import Path
 import re
 import sys
+from urllib.parse import quote
 
 IGNORED_FILES = {"00_index.md", "readme.md"}
-UNMODIFIED_STATUS = "未修改"
-MODIFIED_STATUS = "已修改"
-LEGACY_STATUSES = {
-    "待确认": UNMODIFIED_STATUS,
-    "待执行": UNMODIFIED_STATUS,
-    "已执行": MODIFIED_STATUS,
-}
-OTHER_STATUS = "其它"
-STATUS_ORDER = (UNMODIFIED_STATUS, OTHER_STATUS, MODIFIED_STATUS)
+LEGACY_STATUSES = {"已执行": "已完成", "已修改": "已完成"}
+OTHER_STATUS = "待核实（历史或未知状态）"
+STATUS_ORDER = ("讨论中", "待执行", "执行中断", "已完成", "已取消", OTHER_STATUS)
 UNLABELED_STATUS = "未标注"
 
 TIMESTAMP_PATTERNS = (
@@ -185,8 +180,8 @@ def escape_markdown_text(text: str) -> str:
 
 
 def encode_link_target(filename: str) -> str:
-    """Encode angle brackets so <./filename> remains valid even with spaces or brackets."""
-    return filename.replace("<", "%3C").replace(">", "%3E")
+    """Encode the filename as one relative URL path segment."""
+    return quote(filename, safe="")
 
 
 def collect_entries(review_dir: Path) -> dict[str, list[dict[str, object]]]:
@@ -252,12 +247,12 @@ def render_index(groups: dict[str, list[dict[str, object]]]) -> str:
     lines = [
         "# 修改确认稿索引",
         "",
-        "> 按状态分段，已修改排在最后。各段内按时间倒序排列。由脚本自动生成。",
+        "> 本文件由脚本自动生成，请勿手动修改。重新生成时将覆盖已有内容。各组按时间倒序排列。",
     ]
 
     for status in STATUS_ORDER:
         items = groups[status]
-        if not items and status != UNMODIFIED_STATUS:
+        if not items and status == OTHER_STATUS:
             continue
         lines.extend(["", f"## {status}", ""])
         if items:
